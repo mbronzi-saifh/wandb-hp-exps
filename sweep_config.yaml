@@ -1,5 +1,5 @@
 program: hp_search.py
-method: bayes
+method: grid
 metric:
   name: final_accuracy
   goal: maximize
