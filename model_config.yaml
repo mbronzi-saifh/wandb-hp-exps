@@ -1,0 +1,13 @@
+# Default model configuration
+# These are the base parameters for your training script
+# Parameters that are searched in sweep_config.yaml should NOT be listed here
+
+# Fixed training parameters
+epochs: 20
+batch_size: 32
+seed: 42
+
+# Other program-specific settings
+data_path: ./data
+output_dir: ./outputs
+verbose: true
