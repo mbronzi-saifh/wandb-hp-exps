@@ -4,9 +4,11 @@ Simple wandb hyperparameter search simulation script.
 Simulates training a model with different hyperparameters.
 """
 
+import os
 import wandb
 import random
 import math
+import hydra
 from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig, OmegaConf
 from pathlib import Path
@@ -57,11 +59,8 @@ def load_hydra_config():
 
     return cfg
 
-def main():
-    """Run a single training run with wandb."""
-    # Load Hydra config
-    cfg = load_hydra_config()
-
+def run_training(cfg: DictConfig):
+    """Shared training logic (DRY - used by both normal and sweep modes)."""
     # Flatten the Hydra config for wandb
     # Convert nested structure (training.epochs, model.hidden_size) to flat dict
     flat_config = {
@@ -97,5 +96,20 @@ def main():
     # Finish the run
     wandb.finish()
 
+@hydra.main(version_base=None, config_path="conf", config_name="simple_exp")
+def main_with_hydra(cfg: DictConfig):
+    """Entry point for normal runs (with Hydra decorator for command-line overrides)."""
+    run_training(cfg)
+
+def main_with_sweep():
+    """Entry point for wandb sweeps (no decorator to avoid argument conflicts)."""
+    cfg = load_hydra_config()
+    run_training(cfg)
+
 if __name__ == "__main__":
-    main()
+    # Detect if running in a wandb sweep
+    # wandb agent sets WANDB_SWEEP_ID environment variable
+    if os.environ.get("WANDB_SWEEP_ID"):
+        main_with_sweep()
+    else:
+        main_with_hydra()
