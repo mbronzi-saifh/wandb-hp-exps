@@ -7,8 +7,9 @@ Simulates training a model with different hyperparameters.
 import wandb
 import random
 import math
-import hydra
+from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig, OmegaConf
+from pathlib import Path
 
 def train_model(config):
     """Simulate training with given hyperparameters."""
@@ -45,9 +46,22 @@ def train_model(config):
 
     return accuracy
 
-@hydra.main(version_base=None, config_path="conf", config_name="simple_exp")
-def main(cfg: DictConfig):
+def load_hydra_config():
+    """Load Hydra config manually (compatible with wandb sweeps)."""
+    # Get absolute path to config directory
+    config_dir = str(Path(__file__).parent / "conf")
+
+    # Initialize Hydra without the decorator (works with wandb sweeps)
+    with initialize_config_dir(config_dir=config_dir, version_base=None):
+        cfg = compose(config_name="simple_exp")
+
+    return cfg
+
+def main():
     """Run a single training run with wandb."""
+    # Load Hydra config
+    cfg = load_hydra_config()
+
     # Flatten the Hydra config for wandb
     # Convert nested structure (training.epochs, model.hidden_size) to flat dict
     flat_config = {
