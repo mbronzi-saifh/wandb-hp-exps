@@ -5,7 +5,7 @@ description = "Wandb hyperparameter search experiments"
 requires-python = ">=3.8"
 dependencies = [
     "wandb>=0.16.0",
-    "pyyaml>=6.0",
+    "hydra-core>=1.3.0",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -1,0 +1,13 @@
+# Top-level configuration for simple experiment
+# Hydra will compose this with the defaults below
+
+defaults:
+  - paths: default
+  - training: default
+  - model: default
+  - _self_
+
+# Experiment metadata
+experiment_name: wandb-hp-search
+wandb_project: wandb-test
+verbose: true

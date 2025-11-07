@@ -7,8 +7,8 @@ Simulates training a model with different hyperparameters.
 import wandb
 import random
 import math
-import yaml
-from pathlib import Path
+import hydra
+from omegaconf import DictConfig, OmegaConf
 
 def train_model(config):
     """Simulate training with given hyperparameters."""
@@ -45,22 +45,27 @@ def train_model(config):
 
     return accuracy
 
-def load_default_config(config_path="model_config.yaml"):
-    """Load default configuration from YAML file."""
-    config_file = Path(config_path)
-    if config_file.exists():
-        with open(config_file, 'r') as f:
-            return yaml.safe_load(f)
-    return {}
-
-def main():
+@hydra.main(version_base=None, config_path="conf", config_name="simple_exp")
+def main(cfg: DictConfig):
     """Run a single training run with wandb."""
-    # Load default configuration
-    default_config = load_default_config()
+    # Flatten the Hydra config for wandb
+    # Convert nested structure (training.epochs, model.hidden_size) to flat dict
+    flat_config = {
+        'epochs': cfg.training.epochs,
+        'batch_size': cfg.training.batch_size,
+        'seed': cfg.training.seed,
+        'learning_rate': cfg.training.learning_rate,
+        'dropout': cfg.training.dropout,
+        'model': cfg.model.name,
+        'hidden_size': cfg.model.hidden_size,
+        'data_path': cfg.paths.data_path,
+        'output_dir': cfg.paths.output_dir,
+        'verbose': cfg.verbose,
+    }
 
-    # Initialize wandb with default config
+    # Initialize wandb with flattened config
     # Sweep parameters will override these defaults
-    run = wandb.init(project="wandb-test", config=default_config)
+    run = wandb.init(project=cfg.wandb_project, config=flat_config)
 
     # Access merged hyperparameters from wandb config
     # This contains defaults + sweep overrides

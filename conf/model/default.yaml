@@ -1,0 +1,3 @@
+# Model configurations
+name: qwen
+hidden_size: 128
