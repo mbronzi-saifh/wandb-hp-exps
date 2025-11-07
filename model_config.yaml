@@ -6,6 +6,8 @@
 epochs: 20
 batch_size: 32
 seed: 42
+learning_rate: 0.001
+dropout: 0.3
 
 # Other program-specific settings
 data_path: ./data
